@@ -6,6 +6,7 @@ import unittest
 
 from pony.orm.asttranslation import ast2src
 from pony.orm.decompiling import Decompiler, test_lines
+from pony.py23compat import PY315
 
 
 def generate_gens():
@@ -133,7 +134,8 @@ class TestDecompiler(unittest.TestCase):
         dc = Decompiler(code)
         expected = textwrap.dedent(expected).strip()
         self.maxDiff = None
-        self.assertMultiLineEqual(expected, ast.dump(dc.ast, indent=2))
+        dump_options = {"show_empty": True} if PY315 else {}
+        self.assertMultiLineEqual(expected, ast.dump(dc.ast, indent=2, **dump_options))
 
     def test_ast1(self):
         self.assertDecompilesTo(

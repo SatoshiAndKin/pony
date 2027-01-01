@@ -25,6 +25,7 @@ from pony.py23compat import (
     PY312,
     PY313,
     PY314,
+    PY315,
     PYPY,
 )
 
@@ -32,6 +33,11 @@ try:
     from opcode import _nb_ops as nb_ops
 except ImportError:
     nb_ops = None
+
+try:
+    from opcode import _common_constants as common_constants
+except ImportError:
+    common_constants = ()
 
 # from pony.thirdparty.compiler import ast, parse
 import ast
@@ -802,8 +808,11 @@ class Decompiler:
     def GEN_START(self, kind):
         assert kind == 0  # only support sync
 
-    def GET_ITER(self):
-        pass
+    def GET_ITER(self, yield_from=0):
+        # Python 3.15 adds an operand and an internal iterator slot. Neither
+        # changes the iterable represented by a query's AST.
+        if yield_from:
+            throw(DecompileError, "yield from is unsupported in query expressions")
 
     def JUMP_IF_FALSE(self, endpos):
         return self.conditional_jump(endpos, False)
@@ -960,6 +969,9 @@ class Decompiler:
 
     def LIST_APPEND(self, offset):
         tos = self.stack.pop()
+        # The compiler counts the iterator's extra slot on 3.15.
+        if PY315:
+            offset -= 1
         list_node = self.stack[-offset]
         if isinstance(list_node, ast.comprehension):
             throw(
@@ -1014,6 +1026,9 @@ class Decompiler:
 
     def LOAD_CONST(self, const_value):
         return make_const(const_value)
+
+    def LOAD_COMMON_CONSTANT(self, index):
+        return self.LOAD_CONST(common_constants[index])
 
     def LOAD_DEREF(self, freevar):
         self.names.add(freevar)
@@ -1221,7 +1236,8 @@ class Decompiler:
         return ast.Invert(self.stack.pop())
 
     def UNPACK_SEQUENCE(self, count):
-        ass_tuple = ast.Assign(targets=ast.Tuple([], ast.Store()))
+        # Only the target is used while collecting unpacked names.
+        ass_tuple = ast.Assign(targets=ast.Tuple([], ast.Store()), value=ast.Constant(None))
         ass_tuple.count = count
         return ass_tuple
 

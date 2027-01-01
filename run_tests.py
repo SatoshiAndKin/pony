@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-"""Run the Pony ORM and utility test suites on Python 3.10 through 3.14."""
+"""Run the Pony ORM and utility test suites on Python 3.10 through 3.15."""
 
 from __future__ import print_function
 
@@ -11,7 +11,7 @@ import sys
 
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-PYTHON_VERSIONS = ('3.10', '3.11', '3.12', '3.13', '3.14')
+PYTHON_VERSIONS = ('3.10', '3.11', '3.12', '3.13', '3.14', '3.15')
 TEST_SUITES = (
     (
         'ORM',
