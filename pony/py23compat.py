@@ -11,6 +11,7 @@ PY311 = sys.version_info[:2] >= (3, 11)
 PY312 = sys.version_info[:2] >= (3, 12)
 PY313 = sys.version_info[:2] >= (3, 13)
 PY314 = sys.version_info[:2] >= (3, 14)
+PY315 = sys.version_info[:2] >= (3, 15)
 
 unicode = str
 buffer = bytes

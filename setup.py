@@ -73,6 +73,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: Implementation :: PyPy",
     "Topic :: Software Development :: Libraries",
     "Topic :: Database",
@@ -113,9 +114,9 @@ download_url = "http://pypi.python.org/pypi/pony/"
 
 if __name__ == "__main__":
     pv = sys.version_info[:2]
-    if pv < (3, 10) or pv > (3, 14):
+    if pv < (3, 10) or pv > (3, 15):
         s = (
-            "Sorry, but %s %s requires Python of one of the following versions: 3.10-3.14."
+            "Sorry, but %s %s requires Python of one of the following versions: 3.10-3.15."
             " You have version %s"
         )
         print(s % (name, version, sys.version.split(" ", 1)[0]))
@@ -134,5 +135,5 @@ if __name__ == "__main__":
         packages=packages,
         package_data=package_data,
         download_url=download_url,
-        python_requires=">=3.10,<3.15",
+        python_requires=">=3.10,<3.16",
     )

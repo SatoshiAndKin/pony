@@ -8112,7 +8112,6 @@ def get_globals_and_locals(args, kwargs, frame_depth, from_generator=False):
             locals = {}
         if type(func) is types.GeneratorType:
             locals = locals.copy()
-            locals.update(func.gi_frame.f_locals)
         if len(args) > 3:
             throw(
                 TypeError,
@@ -8125,9 +8124,13 @@ def get_globals_and_locals(args, kwargs, frame_depth, from_generator=False):
             locals.update(sys._getframe(frame_depth + 1).f_locals)
         if type(func) is types.GeneratorType:
             globals = func.gi_frame.f_globals
-            locals.update(func.gi_frame.f_locals)
         elif frame_depth is not None:
             globals = sys._getframe(frame_depth + 1).f_globals
+    if type(func) is types.GeneratorType:
+        locals.update(func.gi_frame.f_locals)
+        iterable = locals.get(".0")
+        if isinstance(iterable, SetInstance):
+            locals[".0"] = SetIterator(iterable)
     if kwargs:
         throw(
             TypeError,
@@ -8192,7 +8195,9 @@ def make_aggrfunc(std_func):
                 iterator = arg.gi_frame.f_locals[".0"]
             except BaseException:
                 return std_func(*args, **kwargs)
-            if isinstance(iterator, (EntityIter, QueryResultIterator)):
+            # Python 3.15 can keep the original iterable in the generator
+            # frame until the generator starts.
+            if isinstance(iterator, (EntityIter, QueryResultIterator, EntityMeta, Query, QueryResult)):
                 return getattr(select(arg), std_func.__name__)(*args[1:], **kwargs)
         return std_func(*args, **kwargs)
 
